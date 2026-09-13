@@ -5,7 +5,6 @@ citations: source filename, chunk index, and page number (PDFs only).
 """
 
 import hashlib
-from pathlib import Path
 from typing import TypedDict
 
 from pypdf import PdfReader
@@ -58,18 +57,6 @@ def load_pdf_chunks(filename: str, file_bytes: bytes) -> list[ChunkRecord]:
             chunk_index += 1
 
     return records
-
-
-def load_file_chunks(path: Path) -> list[ChunkRecord]:
-    """Load chunks from a file on disk, picking the loader based on extension."""
-    file_bytes = path.read_bytes()
-
-    if path.suffix.lower() == ".pdf":
-        return load_pdf_chunks(path.name, file_bytes)
-    if path.suffix.lower() in (".md", ".markdown"):
-        return load_markdown_chunks(path.name, file_bytes)
-
-    raise ValueError(f"Unsupported file type: {path.suffix}")
 
 
 def _bytes_io(data: bytes):

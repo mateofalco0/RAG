@@ -9,43 +9,7 @@ Usage:
 from pathlib import Path
 
 from app.config import DOCUMENTS_DIR
-from app.embeddings import embed_document
-from app.loaders import compute_file_hash, load_file_chunks
-from app.vectorstore import get_ingested_file_hash, replace_document_chunks
-
-SUPPORTED_EXTENSIONS = {".pdf", ".md", ".markdown"}
-
-
-def ingest_file(path: Path) -> None:
-    file_bytes = path.read_bytes()
-    file_hash = compute_file_hash(file_bytes)
-
-    existing_hash = get_ingested_file_hash(path.name)
-    if existing_hash == file_hash:
-        print(f"[skip]     {path.name} (unchanged)")
-        return
-
-    action = "update" if existing_hash else "insert"
-    print(f"[{action:>6}]  {path.name}")
-
-    chunks = load_file_chunks(path)
-    if not chunks:
-        print(f"           -> no extractable text found, skipping")
-        return
-
-    rows = []
-    for chunk in chunks:
-        embedding = embed_document(chunk["content"])
-        rows.append(
-            {
-                "content": chunk["content"],
-                "metadata": chunk["metadata"],
-                "embedding": embedding,
-            }
-        )
-
-    replace_document_chunks(path.name, file_hash, rows)
-    print(f"           -> {len(rows)} chunks stored")
+from app.ingestion import SUPPORTED_EXTENSIONS, ingest_file_bytes
 
 
 def main() -> None:
@@ -64,7 +28,13 @@ def main() -> None:
         return
 
     for path in files:
-        ingest_file(path)
+        result = ingest_file_bytes(path.name, path.read_bytes())
+        if result["status"] == "skipped":
+            print(f"[skip]     {result['source']} (unchanged)")
+        elif result["status"] == "empty":
+            print(f"[empty]    {result['source']} -> no extractable text found")
+        else:
+            print(f"[{result['status']:>8}]  {result['source']} -> {result['chunk_count']} chunks stored")
 
     print("\nDone.")
 

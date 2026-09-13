@@ -1,0 +1,17 @@
+[
+  {
+    "question": "What vector store does this project use?",
+    "expected_source": "sample.md",
+    "expected_snippet": "pgvector"
+  },
+  {
+    "question": "What does it mean for the ingestion process to be idempotent?",
+    "expected_source": "sample.md",
+    "expected_snippet": "idempotent"
+  },
+  {
+    "question": "How many dimensions does the embedding model output?",
+    "expected_source": "sample.md",
+    "expected_snippet": "768 dimensions"
+  }
+]
